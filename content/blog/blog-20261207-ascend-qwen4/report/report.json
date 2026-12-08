@@ -2,7 +2,7 @@
   "initial": "zh",
   "reports": [
     {
-      "id": 65,
+      "id": 69,
       "lang": "en",
       "title": "Optimizing Eco-Tech/Qwen4-35B-A3B-w4a8 Inference on ASCEND-910B4-1: Experimental Evaluation",
       "markdown": "report.en.md",
@@ -13,13 +13,13 @@
       ],
       "scenarioLabels": {
         "bfcl_v4": {
-          "name": "Agentic dataset",
-          "description": "Replays frozen multi-turn tool-use cases from the agentic benchmark, where each turn feeds long tool results back and the model must issue the correct tool calls."
+          "name": "Agent long-context",
+          "description": "Frozen multi-turn tool-use tasks where long context fills each turn's input and the model responds with short tool-call answers."
         }
       }
     },
     {
-      "id": 66,
+      "id": 70,
       "lang": "zh",
       "title": "Eco-Tech/Qwen4-35B-A3B-w4a8 在 ASCEND-910B4-1 上的推理优化：实验评估",
       "markdown": "report.zh.md",
@@ -30,8 +30,8 @@
       ],
       "scenarioLabels": {
         "bfcl_v4": {
-          "name": "工具调用长上下文场景",
-          "description": "输入为包含工具定义与多轮历史的长上下文对话，输出为逐轮的工具调用参数或答复，代表真实智能体调用工具的负载形态。"
+          "name": "Agent 长上下文场景",
+          "description": "模拟智能体在多轮对话中调用工具的负载，输入为包含工具定义与长篇历史上下文的请求，输出为工具调用与简短应答。"
         }
       }
     }
