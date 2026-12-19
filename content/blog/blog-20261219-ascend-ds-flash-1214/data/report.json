@@ -1,0 +1,39 @@
+{
+  "initial": "zh",
+  "reports": [
+    {
+      "id": 87,
+      "lang": "en",
+      "title": "Optimizing Eco-Tech/DeepSeek-V4.1-Flash-1214-w4a8 Inference on ASCEND-910B4-1: Experimental Evaluation",
+      "markdown": "report.en.md",
+      "comparison": "comparison.json",
+      "labels": [
+        "Baseline",
+        "Optimized"
+      ],
+      "scenarioLabels": {
+        "bfcl_v4": {
+          "name": "Agent long-context",
+          "description": "A frozen multi-turn tool-calling workload with long conversation context in and a short agent tool-call answer out."
+        }
+      }
+    },
+    {
+      "id": 88,
+      "lang": "zh",
+      "title": "Eco-Tech/DeepSeek-V4.1-Flash-1214-w4a8 在 ASCEND-910B4-1 上的推理优化：实验评估",
+      "markdown": "report.zh.md",
+      "comparison": "comparison.json",
+      "labels": [
+        "基线",
+        "优化配置"
+      ],
+      "scenarioLabels": {
+        "bfcl_v4": {
+          "name": "Agent 长上下文场景",
+          "description": "模拟多轮智能体工具调用负载，输入为携带长上下文与工具定义的多轮对话，输出为简短的工具调用回答。"
+        }
+      }
+    }
+  ]
+}
