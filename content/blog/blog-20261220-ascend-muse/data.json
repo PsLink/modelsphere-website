@@ -16,6 +16,11 @@
             "image": "quay.io/ascend/vllm-ascend@sha256:95ea89089cf2f1063252634ae299cc9a61010ab183c83369560eb8fe4cd28448",
             "label": "",
             "engine": "vllm"
+        },
+        {
+            "image": "quay.io/ascend/vllm-ascend:nightly-releases-v0.35.0rc",
+            "label": "",
+            "engine": "vllm"
         }
     ],
     "allow_custom_image": false,
@@ -46,17 +51,340 @@
     "opened_at": "2026-12-19T08:51:56.467131Z",
     "retired_at": null,
     "gate_text": "TTFT p50 ≤ 20000 ms, ≥ 10 tok/s per request",
-    "entry_count": 14,
-    "measured_count": 5,
+    "entry_count": 16,
+    "measured_count": 6,
     "leader": {
-        "submission_id": 391,
-        "measurement_id": 176,
-        "name": "test",
+        "submission_id": 396,
+        "measurement_id": 178,
+        "name": "new test",
         "version": 1,
-        "value": 228701.29760561438,
+        "value": 230785.11994285233,
         "gpu_count": 4
     },
     "board": [
+        {
+            "measurement_id": 178,
+            "submission_id": 396,
+            "run_id": 3621,
+            "is_baseline": false,
+            "name": "new test",
+            "version": 1,
+            "engine": "vllm",
+            "engine_version": "",
+            "image": "quay.io/ascend/vllm-ascend:nightly-releases-v0.35.0rc",
+            "precision": "",
+            "gpu_type": "ASCEND-910B4-1",
+            "gpu_count": 4,
+            "machine_name": "ascend-rise-ascend-910b4-1",
+            "submitted_by": "link",
+            "benchmark_slug": "bh-muse-glimmer-1-5-30b-ascend-910b4-1",
+            "benchmark_config_hash": "af691a98",
+            "stale_benchmark": false,
+            "is_reference": false,
+            "source": {},
+            "config_hash": "sha256:b3bc206aa4522c33997089e2a94730de2f557a3ff969d68ca99abd718834cc72",
+            "config_id": 957,
+            "warnings": [],
+            "engine_args": {
+                "tp": 4,
+                "dtype": "bfloat16",
+                "max_num_seqs": 8,
+                "reasoning_parser": "muse",
+                "tool_call_parser": "muse",
+                "language_model_only": true,
+                "gpu_memory_utilization": 0.85,
+                "max_num_batched_tokens": 8192,
+                "enable_auto_tool_choice": true
+            },
+            "extra_env": {
+                "PYTORCH_NPU_ALLOC_CONF": "expandable_segments:True",
+                "VLLM_ENGINE_READY_TIMEOUT_S": "360000"
+            },
+            "extra_volumes": {},
+            "launch_command": "kubectl apply -f - <<'EOF'\napiVersion: serving.modelsphere.dev/v1alpha1\nkind: LLMService\nmetadata:\n  name: autotune-run-3621\n  namespace: llm-autotune-runs\n  labels:\n    autotune.modelsphere.dev/run: '3621'\n    autotune.modelsphere.dev/managed: 'true'\n  annotations:\n    autotune.modelsphere.dev/recipe-hash: sha256:b3bc206aa4522c33997089e2a94730de2f557a3ff969d68ca99abd718834cc72\nspec:\n  chart:\n    name: vllm\n    repo: https://modelsphere.github.io/helm-charts\n    version: '>=0.9.12'\n  layers:\n  - name: catalog\n    values:\n      env:\n      - name: VLLM_ENGINE_READY_TIMEOUT_S\n        value: '360000'\n      - name: PYTORCH_NPU_ALLOC_CONF\n        value: expandable_segments:True\n      image:\n        tag: nightly-releases-v0.35.0rc\n        repository: quay.io/ascend/vllm-ascend\n      model:\n        gpus: '4'\n        name: muse-glimmer-1.5-30b\n        mountPath: /models\n        hostPathType: Directory\n        contextLength: '1048576'\n      extraArgs:\n      - --tensor-parallel-size=4\n      - --dtype=bfloat16\n      - --max-num-batched-tokens=8192\n      - --max-num-seqs=8\n      - --gpu-memory-utilization=0.85\n      - --language-model-only\n      - --reasoning-parser=muse\n      - --tool-call-parser=muse\n      - --enable-auto-tool-choice\n      resources:\n        limits:\n          cpu: '32'\n          memory: 256Gi\n        requests:\n          cpu: '32'\n          memory: 256Gi\n      modelRoute:\n        nginx:\n          peers:\n          - use: backend\n            priority: 2\n            maxConcurrency: 100\n          - use: backend-svc\n            priority: 1\n      hangWatcher:\n        enabled: false\n      startupProbe:\n        httpGet:\n          path: /health\n          port: http\n        periodSeconds: 10\n        failureThreshold: 360\n        initialDelaySeconds: 60\n      readinessProbe:\n        httpGet:\n          path: /health\n          port: http\n        periodSeconds: 10\n        failureThreshold: 3\n  - name: site\n    values:\n      model:\n        localPath: /data/share/models/meta-models/Muse-Glimmer-1.5-30B\n        gpuResource: huawei.com/Ascend910B4-1\n      nodeSelector:\n        node.kubernetes.io/npu.chip.name: 910B4-1\n        kubernetes.io/hostname: bms-75847414-001\n      tolerations:\n      - key: huawei.com/Ascend910B4-1\n        operator: Exists\n        effect: NoSchedule\n      schedulerName: hami-scheduler\n      shm:\n        enabled: true\n        sizeLimit: 327680Mi\n      podLabels:\n        compute.rise.io/pool: hami-4pd-wrb9j\n      podAnnotations:\n        hami.io/resource-pool: hami-4pd-wrb9j\n        hami.io/compute-mode: whole\n        compute.rise.io/pool: hami-4pd-wrb9j\n        device.rise.io/compute-mode: whole\n  - name: autotune\n    values:\n      fullnameOverride: autotune-run-3621\n      replicaCount: 1\n      podLabels:\n        autotune.modelsphere.dev/run: '3621'\n        autotune.modelsphere.dev/managed: 'true'\n      service:\n        type: NodePort\n      terminationGracePeriodSeconds: 60\n      lifecycle:\n        preStop:\n          drainSeconds: 5\n          endpointSyncSeconds: 0\n      modelRoute:\n        enabled: false\n      cart:\n        enabled: false\n      scaler:\n        enabled: false\n      sloRequirement:\n        enabled: false\n      serviceMonitor:\n        enabled: false\n      podDisruptionBudget:\n        enabled: false\n      affinity:\n        nodeAffinity:\n          requiredDuringSchedulingIgnoredDuringExecution:\n            nodeSelectorTerms:\n            - matchExpressions:\n              - key: kubernetes.io/hostname\n                operator: In\n                values:\n                - bms-75847414-001\n  model:\n    name: muse-glimmer-1.5-30b\n    engine: vllm\nEOF",
+            "value": 230785.11994285233,
+            "score": 115392.55997,
+            "passed": true,
+            "feasible": true,
+            "rank": 1,
+            "unranked_reason": "",
+            "scenarios": [
+                {
+                    "key": "bfcl_v4",
+                    "kind": "bfcl",
+                    "label": "BFCL — bfcl-v4-multi-turn-long-context-v1",
+                    "input_tokens": null,
+                    "output_tokens": null,
+                    "tpm_card_norm": 230785.11994285233,
+                    "output_tpm_card_norm": null,
+                    "input_tpm_card_norm": null,
+                    "concurrency": null,
+                    "request_output_tps": 10.618807149622826,
+                    "ttft_ms": 17824.42559301853,
+                    "uptime": 1.0,
+                    "meets_gate": null,
+                    "passed": true,
+                    "task_set": "bfcl-v4-multi-turn-long-context-v1",
+                    "levels": [
+                        {
+                            "concurrency": 4,
+                            "metrics": {
+                                "valid": 1,
+                                "uptime": 1.0,
+                                "accuracy": 0.54,
+                                "eligible": 1,
+                                "input_tpm": 103984.70154873386,
+                                "loop_rate": 0.0,
+                                "total_tpm": 108492.06831232081,
+                                "case_count": 50,
+                                "output_tpm": 4507.366763586952,
+                                "retry_count": 0,
+                                "ttft_p50_ms": 11428.688798099756,
+                                "ttft_p90_ms": 21472.943495772786,
+                                "ttft_p99_ms": 51466.56648060307,
+                                "ttft_mean_ms": 13324.332009664498,
+                                "request_count": 764,
+                                "ttft_coverage": 1.0,
+                                "cache_hit_rate": 0.9458535182290481,
+                                "timed_out_rate": 0.0,
+                                "usage_coverage": 1.0,
+                                "loop_case_count": 0,
+                                "active_http_peak": 4,
+                                "case_concurrency": 4,
+                                "active_cases_peak": 4,
+                                "infra_error_count": 0,
+                                "ttft_sample_count": 764,
+                                "capped_reply_count": 0,
+                                "case_success_count": 27,
+                                "first_token_p50_ms": 8556.484813801944,
+                                "first_token_p90_ms": 13048.789500445127,
+                                "first_token_p99_ms": 15592.256274987014,
+                                "http_attempt_count": 764,
+                                "infra_failure_rate": 0.0,
+                                "request_e2e_p90_ms": 25252.137615345426,
+                                "request_output_tps": 14.662683386012212,
+                                "cached_input_tokens": 4797824,
+                                "context_refit_count": 0,
+                                "first_token_mean_ms": 9034.429551760486,
+                                "input_tpm_card_norm": 207969.40309746773,
+                                "prompt_tokens_total": 5072481,
+                                "request_error_count": 0,
+                                "total_tpm_card_norm": 216984.13662464163,
+                                "cache_hit_rate_first": 0.8076527162232587,
+                                "cache_usage_coverage": 1.0,
+                                "grading_wall_seconds": 0.9898557309061289,
+                                "input_usage_coverage": 1.0,
+                                "output_tpm_card_norm": 9014.733527173905,
+                                "timed_out_case_count": 0,
+                                "context_exceeded_rate": 0.0,
+                                "output_usage_coverage": 1.0,
+                                "passed_cases_per_hour": 33.20962986533589,
+                                "request_throughput_rps": 0.2610304240444097,
+                                "successful_request_rps": 0.2610304240444097,
+                                "completion_tokens_total": 219874,
+                                "generation_wall_seconds": 2926.861888980493,
+                                "infra_failed_case_count": 0,
+                                "input_tokens_per_second": 1733.0783591455645,
+                                "cache_usage_sample_count": 764,
+                                "first_token_sample_count": 764,
+                                "output_tokens_per_second": 75.12277939311588,
+                                "cache_hit_rate_subsequent": 0.9524827169874938,
+                                "cached_input_tokens_first": 187520,
+                                "cache_usage_coverage_first": 1.0,
+                                "context_exceeded_case_count": 0,
+                                "cache_usage_sample_count_first": 50,
+                                "cached_input_tokens_subsequent": 4610304,
+                                "cache_usage_coverage_subsequent": 1.0,
+                                "accuracy_multi_turn_long_context": 0.54,
+                                "loop_rate_multi_turn_long_context": 0.0,
+                                "case_count_multi_turn_long_context": 50,
+                                "cache_usage_sample_count_subsequent": 714
+                            },
+                            "error": ""
+                        },
+                        {
+                            "concurrency": 6,
+                            "metrics": {
+                                "valid": 1,
+                                "uptime": 1.0,
+                                "accuracy": 0.56,
+                                "eligible": 1,
+                                "input_tpm": 110628.44437387814,
+                                "loop_rate": 0.0,
+                                "total_tpm": 115392.55997142616,
+                                "case_count": 50,
+                                "output_tpm": 4764.1155975480215,
+                                "retry_count": 0,
+                                "ttft_p50_ms": 17824.42559301853,
+                                "ttft_p90_ms": 29715.53825251758,
+                                "ttft_p99_ms": 56308.68431210516,
+                                "ttft_mean_ms": 19716.728065438674,
+                                "request_count": 797,
+                                "ttft_coverage": 1.0,
+                                "cache_hit_rate": 0.9601061890051626,
+                                "timed_out_rate": 0.0,
+                                "usage_coverage": 1.0,
+                                "loop_case_count": 0,
+                                "active_http_peak": 6,
+                                "case_concurrency": 6,
+                                "active_cases_peak": 6,
+                                "infra_error_count": 0,
+                                "ttft_sample_count": 797,
+                                "capped_reply_count": 0,
+                                "case_success_count": 28,
+                                "first_token_p50_ms": 15413.316184654832,
+                                "first_token_p90_ms": 20084.903199225664,
+                                "first_token_p99_ms": 23602.305760905147,
+                                "http_attempt_count": 797,
+                                "infra_failure_rate": 0.0,
+                                "request_e2e_p90_ms": 33296.21069319546,
+                                "request_output_tps": 10.618807149622826,
+                                "cached_input_tokens": 5147136,
+                                "context_refit_count": 0,
+                                "first_token_mean_ms": 15274.22809495662,
+                                "input_tpm_card_norm": 221256.88874775628,
+                                "prompt_tokens_total": 5361007,
+                                "request_error_count": 0,
+                                "total_tpm_card_norm": 230785.11994285233,
+                                "cache_hit_rate_first": 0.9901326131992988,
+                                "cache_usage_coverage": 1.0,
+                                "grading_wall_seconds": 1.0020725391805172,
+                                "input_usage_coverage": 1.0,
+                                "output_tpm_card_norm": 9528.231195096043,
+                                "timed_out_case_count": 0,
+                                "context_exceeded_rate": 0.0,
+                                "output_usage_coverage": 1.0,
+                                "passed_cases_per_hour": 34.668073842864835,
+                                "request_throughput_rps": 0.2741116552853499,
+                                "successful_request_rps": 0.2741116552853499,
+                                "completion_tokens_total": 230867,
+                                "generation_wall_seconds": 2907.5742845386267,
+                                "infra_failed_case_count": 0,
+                                "input_tokens_per_second": 1843.8074062313024,
+                                "cache_usage_sample_count": 797,
+                                "first_token_sample_count": 797,
+                                "output_tokens_per_second": 79.40192662580036,
+                                "cache_hit_rate_subsequent": 0.9587469106002385,
+                                "cached_input_tokens_first": 229888,
+                                "cache_usage_coverage_first": 1.0,
+                                "context_exceeded_case_count": 0,
+                                "cache_usage_sample_count_first": 50,
+                                "cached_input_tokens_subsequent": 4917248,
+                                "cache_usage_coverage_subsequent": 1.0,
+                                "accuracy_multi_turn_long_context": 0.56,
+                                "loop_rate_multi_turn_long_context": 0.0,
+                                "case_count_multi_turn_long_context": 50,
+                                "cache_usage_sample_count_subsequent": 747
+                            },
+                            "error": ""
+                        },
+                        {
+                            "concurrency": 8,
+                            "metrics": {
+                                "valid": 1,
+                                "uptime": 1.0,
+                                "accuracy": 0.5,
+                                "eligible": 0,
+                                "input_tpm": 111089.73554570982,
+                                "loop_rate": 0.0,
+                                "total_tpm": 115908.2143385842,
+                                "case_count": 50,
+                                "output_tpm": 4818.478792874386,
+                                "retry_count": 0,
+                                "ttft_p50_ms": 24862.147837877274,
+                                "ttft_p90_ms": 38051.65208522231,
+                                "ttft_p99_ms": 58177.130458634114,
+                                "ttft_mean_ms": 26150.329479192173,
+                                "request_count": 784,
+                                "ttft_coverage": 1.0,
+                                "cache_hit_rate": 0.9574365010061127,
+                                "timed_out_rate": 0.0,
+                                "usage_coverage": 1.0,
+                                "loop_case_count": 0,
+                                "active_http_peak": 8,
+                                "case_concurrency": 8,
+                                "active_cases_peak": 8,
+                                "infra_error_count": 0,
+                                "ttft_sample_count": 784,
+                                "capped_reply_count": 0,
+                                "case_success_count": 25,
+                                "first_token_p50_ms": 22405.190062709153,
+                                "first_token_p90_ms": 27270.970543846488,
+                                "first_token_p99_ms": 38215.473382864126,
+                                "http_attempt_count": 784,
+                                "infra_failure_rate": 0.0,
+                                "request_e2e_p90_ms": 41437.02173568309,
+                                "request_output_tps": 8.598638991957625,
+                                "cached_input_tokens": 5043584,
+                                "context_refit_count": 0,
+                                "first_token_mean_ms": 21771.79064203472,
+                                "input_tpm_card_norm": 222179.47109141963,
+                                "prompt_tokens_total": 5267800,
+                                "request_error_count": 0,
+                                "total_tpm_card_norm": 231816.4286771684,
+                                "cache_hit_rate_first": 0.9901326131992988,
+                                "cache_usage_coverage": 1.0,
+                                "grading_wall_seconds": 0.9973647687584162,
+                                "input_usage_coverage": 1.0,
+                                "output_tpm_card_norm": 9636.957585748773,
+                                "timed_out_case_count": 0,
+                                "context_exceeded_rate": 0.0,
+                                "output_usage_coverage": 1.0,
+                                "passed_cases_per_hour": 31.632674611519942,
+                                "request_throughput_rps": 0.2755557432825737,
+                                "successful_request_rps": 0.2755557432825737,
+                                "completion_tokens_total": 228489,
+                                "generation_wall_seconds": 2845.1593520082533,
+                                "infra_failed_case_count": 0,
+                                "input_tokens_per_second": 1851.495592428497,
+                                "cache_usage_sample_count": 784,
+                                "first_token_sample_count": 784,
+                                "output_tokens_per_second": 80.30797988123977,
+                                "cache_hit_rate_subsequent": 0.9559289708260411,
+                                "cached_input_tokens_first": 229888,
+                                "cache_usage_coverage_first": 1.0,
+                                "context_exceeded_case_count": 0,
+                                "cache_usage_sample_count_first": 50,
+                                "cached_input_tokens_subsequent": 4813696,
+                                "cache_usage_coverage_subsequent": 1.0,
+                                "accuracy_multi_turn_long_context": 0.5,
+                                "loop_rate_multi_turn_long_context": 0.0,
+                                "case_count_multi_turn_long_context": 50,
+                                "cache_usage_sample_count_subsequent": 734
+                            },
+                            "error": ""
+                        }
+                    ],
+                    "sweep_complete": true,
+                    "sweep_canceled": false,
+                    "sweep_points_completed": 3.0,
+                    "sweep_points_planned": 3.0,
+                    "sweep_stop_reason": "",
+                    "case_concurrency": 6.0,
+                    "accuracy": 0.56,
+                    "passed_cases_per_hour": 34.668073842864835,
+                    "total_tpm": 115392.55997142616,
+                    "ttft_coverage": 1.0,
+                    "input_usage_coverage": 1.0,
+                    "output_usage_coverage": 1.0,
+                    "cache_usage_coverage": 1.0
+                }
+            ],
+            "quality": [
+                {
+                    "kind": "module",
+                    "detail": "accuracy 56.00%",
+                    "key": "bfcl_v4",
+                    "label": "bfcl_v4",
+                    "module": "bfcl_v4",
+                    "value": null,
+                    "min": null,
+                    "max": null,
+                    "ok": true
+                }
+            ],
+            "measured_at": "2026-12-20T15:58:10.441488Z"
+        },
         {
             "measurement_id": 176,
             "submission_id": 391,
@@ -101,7 +429,7 @@
             "score": 114350.6488,
             "passed": true,
             "feasible": true,
-            "rank": 1,
+            "rank": 2,
             "unranked_reason": "",
             "scenarios": [
                 {
@@ -425,7 +753,7 @@
             "score": 108091.20425,
             "passed": true,
             "feasible": true,
-            "rank": 2,
+            "rank": 3,
             "unranked_reason": "",
             "scenarios": [
                 {
@@ -1640,6 +1968,878 @@
         }
     ],
     "entries": [
+        {
+            "id": 396,
+            "name": "new test",
+            "served_model_name": "muse-glimmer-1.5-30b",
+            "model_path": "/data/share/models/meta-models/Muse-Glimmer-1.5-30B",
+            "engine": "vllm",
+            "image": "quay.io/ascend/vllm-ascend:nightly-releases-v0.35.0rc",
+            "engine_args": {
+                "tp": 4,
+                "dtype": "bfloat16",
+                "max_num_seqs": 8,
+                "reasoning_parser": "muse",
+                "tool_call_parser": "muse",
+                "language_model_only": true,
+                "gpu_memory_utilization": 0.85,
+                "max_num_batched_tokens": 8192,
+                "enable_auto_tool_choice": true
+            },
+            "extra_env": {
+                "PYTORCH_NPU_ALLOC_CONF": "expandable_segments:True",
+                "VLLM_ENGINE_READY_TIMEOUT_S": "360000"
+            },
+            "extra_volumes": {},
+            "recipe": {
+                "chart": {
+                    "name": "vllm",
+                    "version": ">=0.9.12"
+                },
+                "engine": "vllm",
+                "inputs": [],
+                "values": {
+                    "env": [
+                        {
+                            "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+                            "value": "360000"
+                        },
+                        {
+                            "name": "PYTORCH_NPU_ALLOC_CONF",
+                            "value": "expandable_segments:True"
+                        }
+                    ],
+                    "image": {
+                        "tag": "nightly-releases-v0.35.0rc",
+                        "repository": "quay.io/ascend/vllm-ascend"
+                    },
+                    "model": {
+                        "gpus": "4",
+                        "name": "muse-glimmer-1.5-30b",
+                        "mountPath": "/models",
+                        "hostPathType": "Directory",
+                        "contextLength": "1048576"
+                    },
+                    "extraArgs": [
+                        "--tensor-parallel-size=4",
+                        "--dtype=bfloat16",
+                        "--max-num-batched-tokens=8192",
+                        "--max-num-seqs=8",
+                        "--gpu-memory-utilization=0.85",
+                        "--language-model-only",
+                        "--reasoning-parser=muse",
+                        "--tool-call-parser=muse",
+                        "--enable-auto-tool-choice"
+                    ],
+                    "resources": {
+                        "limits": {
+                            "cpu": "32",
+                            "memory": "256Gi"
+                        },
+                        "requests": {
+                            "cpu": "32",
+                            "memory": "256Gi"
+                        }
+                    },
+                    "modelRoute": {
+                        "nginx": {
+                            "peers": [
+                                {
+                                    "use": "backend",
+                                    "priority": 2,
+                                    "maxConcurrency": 100
+                                },
+                                {
+                                    "use": "backend-svc",
+                                    "priority": 1
+                                }
+                            ]
+                        }
+                    },
+                    "hangWatcher": {
+                        "enabled": false
+                    },
+                    "startupProbe": {
+                        "httpGet": {
+                            "path": "/health",
+                            "port": "http"
+                        },
+                        "periodSeconds": 10,
+                        "failureThreshold": 360,
+                        "initialDelaySeconds": 60
+                    },
+                    "readinessProbe": {
+                        "httpGet": {
+                            "path": "/health",
+                            "port": "http"
+                        },
+                        "periodSeconds": 10,
+                        "failureThreshold": 3
+                    }
+                },
+                "image_digest": ""
+            },
+            "recipe_source": "",
+            "files": {},
+            "config_hash": "sha256:b3bc206aa4522c33997089e2a94730de2f557a3ff969d68ca99abd718834cc72",
+            "config_id": 957,
+            "source": {},
+            "warnings": [],
+            "service_port": 28200,
+            "is_baseline": false,
+            "precision": "",
+            "gpu_type": "ASCEND-910B4-1",
+            "gpu_count": 4,
+            "machine_count": 1,
+            "share_machine": false,
+            "benchmark_slug": "bh-muse-glimmer-1-5-30b-ascend-910b4-1",
+            "objective": {
+                "target_metric": "bfcl_v4.total_tpm_card_norm"
+            },
+            "bfcl_sweep": {
+                "max": 8,
+                "min": 4,
+                "mode": "linear",
+                "points": 3,
+                "sampling_version": 1,
+                "benchmark_config_hash": "af691a98",
+                "resolved_concurrencies": [
+                    4,
+                    6,
+                    8
+                ]
+            },
+            "max_run_minutes": 900,
+            "status": "measured",
+            "failure_class": "",
+            "error": "",
+            "campaign_id": null,
+            "job_id": 210,
+            "machine_name": "ascend-rise-ascend-910b4-1",
+            "queued_reason": "",
+            "queue_ahead": [],
+            "track_id": 37,
+            "supersedes_id": null,
+            "version": 1,
+            "created_by_name": "link",
+            "notes": "",
+            "created_at": "2026-12-20T13:26:08.262979Z",
+            "started_at": "2026-12-20T13:26:26.655969Z",
+            "finished_at": "2026-12-20T15:58:10.476623Z",
+            "cards": 4,
+            "track_slug": "muse-glimmer-1-5-30b-ascend-910b4-1",
+            "campaign_status": "",
+            "job_status": "done",
+            "run_id": null,
+            "run_status": "",
+            "latest_measurement": {
+                "id": 178,
+                "submission_id": 396,
+                "campaign_id": 0,
+                "job_id": 210,
+                "run_id": 3621,
+                "name": "new test",
+                "version": 1,
+                "served_model_name": "muse-glimmer-1.5-30b",
+                "engine": "vllm",
+                "image": "quay.io/ascend/vllm-ascend:nightly-releases-v0.35.0rc",
+                "engine_args": {
+                    "tp": 4,
+                    "dtype": "bfloat16",
+                    "max_num_seqs": 8,
+                    "reasoning_parser": "muse",
+                    "tool_call_parser": "muse",
+                    "language_model_only": true,
+                    "gpu_memory_utilization": 0.85,
+                    "max_num_batched_tokens": 8192,
+                    "enable_auto_tool_choice": true
+                },
+                "precision": "",
+                "gpu_type": "ASCEND-910B4-1",
+                "gpu_count": 4,
+                "machine_count": 1,
+                "machine_name": "ascend-rise-ascend-910b4-1",
+                "benchmark_slug": "bh-muse-glimmer-1-5-30b-ascend-910b4-1",
+                "stage": "screen",
+                "dataset_build_id": "",
+                "target_metric": "bfcl_v4.total_tpm_card_norm",
+                "bfcl_sweep": {
+                    "max": 8,
+                    "min": 4,
+                    "mode": "linear",
+                    "points": 3,
+                    "sampling_version": 1,
+                    "benchmark_config_hash": "af691a98",
+                    "resolved_concurrencies": [
+                        4,
+                        6,
+                        8
+                    ]
+                },
+                "metrics": {
+                    "score_total": 115392.55997,
+                    "bfcl_v4.score": 115392.55997142616,
+                    "bfcl_v4.uptime": 1.0,
+                    "bfcl_v4.accuracy": 0.56,
+                    "bfcl_v4.c4.valid": 1,
+                    "bfcl_v4.c6.valid": 1,
+                    "bfcl_v4.c8.valid": 1,
+                    "bfcl_v4.c4.uptime": 1.0,
+                    "bfcl_v4.c6.uptime": 1.0,
+                    "bfcl_v4.c8.uptime": 1.0,
+                    "bfcl_v4.input_tpm": 110628.44437387814,
+                    "bfcl_v4.loop_rate": 0.0,
+                    "bfcl_v4.total_tpm": 115392.55997142616,
+                    "bfcl_v4.case_count": 50,
+                    "bfcl_v4.output_tpm": 4764.1155975480215,
+                    "bfcl_v4.c4.accuracy": 0.54,
+                    "bfcl_v4.c4.eligible": 1,
+                    "bfcl_v4.c6.accuracy": 0.56,
+                    "bfcl_v4.c6.eligible": 1,
+                    "bfcl_v4.c8.accuracy": 0.5,
+                    "bfcl_v4.c8.eligible": 0,
+                    "bfcl_v4.retry_count": 0,
+                    "bfcl_v4.ttft_p50_ms": 17824.42559301853,
+                    "bfcl_v4.ttft_p90_ms": 29715.53825251758,
+                    "bfcl_v4.ttft_p99_ms": 56308.68431210516,
+                    "bfcl_v4.c4.input_tpm": 103984.70154873386,
+                    "bfcl_v4.c4.loop_rate": 0.0,
+                    "bfcl_v4.c4.total_tpm": 108492.06831232081,
+                    "bfcl_v4.c6.input_tpm": 110628.44437387814,
+                    "bfcl_v4.c6.loop_rate": 0.0,
+                    "bfcl_v4.c6.total_tpm": 115392.55997142616,
+                    "bfcl_v4.c8.input_tpm": 111089.73554570982,
+                    "bfcl_v4.c8.loop_rate": 0.0,
+                    "bfcl_v4.c8.total_tpm": 115908.2143385842,
+                    "bfcl_v4.ttft_mean_ms": 19716.728065438674,
+                    "bfcl_v4.c4.case_count": 50,
+                    "bfcl_v4.c4.output_tpm": 4507.366763586952,
+                    "bfcl_v4.c6.case_count": 50,
+                    "bfcl_v4.c6.output_tpm": 4764.1155975480215,
+                    "bfcl_v4.c8.case_count": 50,
+                    "bfcl_v4.c8.output_tpm": 4818.478792874386,
+                    "bfcl_v4.request_count": 797,
+                    "bfcl_v4.ttft_coverage": 1.0,
+                    "bfcl_v4.c4.retry_count": 0,
+                    "bfcl_v4.c4.ttft_p50_ms": 11428.688798099756,
+                    "bfcl_v4.c4.ttft_p90_ms": 21472.943495772786,
+                    "bfcl_v4.c4.ttft_p99_ms": 51466.56648060307,
+                    "bfcl_v4.c6.retry_count": 0,
+                    "bfcl_v4.c6.ttft_p50_ms": 17824.42559301853,
+                    "bfcl_v4.c6.ttft_p90_ms": 29715.53825251758,
+                    "bfcl_v4.c6.ttft_p99_ms": 56308.68431210516,
+                    "bfcl_v4.c8.retry_count": 0,
+                    "bfcl_v4.c8.ttft_p50_ms": 24862.147837877274,
+                    "bfcl_v4.c8.ttft_p90_ms": 38051.65208522231,
+                    "bfcl_v4.c8.ttft_p99_ms": 58177.130458634114,
+                    "bfcl_v4.cache_hit_rate": 0.9601061890051626,
+                    "bfcl_v4.sweep_canceled": 0,
+                    "bfcl_v4.sweep_complete": 1,
+                    "bfcl_v4.timed_out_rate": 0.0,
+                    "bfcl_v4.usage_coverage": 1.0,
+                    "bfcl_v4.c4.ttft_mean_ms": 13324.332009664498,
+                    "bfcl_v4.c6.ttft_mean_ms": 19716.728065438674,
+                    "bfcl_v4.c8.ttft_mean_ms": 26150.329479192173,
+                    "bfcl_v4.loop_case_count": 0,
+                    "bfcl_v4.score_card_norm": 230785.11994285233,
+                    "bfcl_v4.sweep_timed_out": 0,
+                    "bfcl_v4.active_http_peak": 6,
+                    "bfcl_v4.c4.request_count": 764,
+                    "bfcl_v4.c4.ttft_coverage": 1.0,
+                    "bfcl_v4.c6.request_count": 797,
+                    "bfcl_v4.c6.ttft_coverage": 1.0,
+                    "bfcl_v4.c8.request_count": 784,
+                    "bfcl_v4.c8.ttft_coverage": 1.0,
+                    "bfcl_v4.case_concurrency": 6,
+                    "bfcl_v4.active_cases_peak": 6,
+                    "bfcl_v4.c4.cache_hit_rate": 0.9458535182290481,
+                    "bfcl_v4.c4.timed_out_rate": 0.0,
+                    "bfcl_v4.c4.usage_coverage": 1.0,
+                    "bfcl_v4.c6.cache_hit_rate": 0.9601061890051626,
+                    "bfcl_v4.c6.timed_out_rate": 0.0,
+                    "bfcl_v4.c6.usage_coverage": 1.0,
+                    "bfcl_v4.c8.cache_hit_rate": 0.9574365010061127,
+                    "bfcl_v4.c8.timed_out_rate": 0.0,
+                    "bfcl_v4.c8.usage_coverage": 1.0,
+                    "bfcl_v4.infra_error_count": 0,
+                    "bfcl_v4.sweep_stop_reason": "",
+                    "bfcl_v4.ttft_sample_count": 797,
+                    "bfcl_v4.c4.loop_case_count": 0,
+                    "bfcl_v4.c6.loop_case_count": 0,
+                    "bfcl_v4.c8.loop_case_count": 0,
+                    "bfcl_v4.capped_reply_count": 0,
+                    "bfcl_v4.case_success_count": 28,
+                    "bfcl_v4.first_token_p50_ms": 15413.316184654832,
+                    "bfcl_v4.first_token_p90_ms": 20084.903199225664,
+                    "bfcl_v4.first_token_p99_ms": 23602.305760905147,
+                    "bfcl_v4.http_attempt_count": 797,
+                    "bfcl_v4.infra_failure_rate": 0.0,
+                    "bfcl_v4.request_e2e_p90_ms": 33296.21069319546,
+                    "bfcl_v4.request_output_tps": 10.618807149622826,
+                    "bfcl_v4.c4.active_http_peak": 4,
+                    "bfcl_v4.c4.case_concurrency": 4,
+                    "bfcl_v4.c6.active_http_peak": 6,
+                    "bfcl_v4.c6.case_concurrency": 6,
+                    "bfcl_v4.c8.active_http_peak": 8,
+                    "bfcl_v4.c8.case_concurrency": 8,
+                    "bfcl_v4.cached_input_tokens": 5147136,
+                    "bfcl_v4.context_refit_count": 0,
+                    "bfcl_v4.first_token_mean_ms": 15274.22809495662,
+                    "bfcl_v4.input_tpm_card_norm": 221256.88874775628,
+                    "bfcl_v4.prompt_tokens_total": 5361007,
+                    "bfcl_v4.request_error_count": 0,
+                    "bfcl_v4.total_tpm_card_norm": 230785.11994285233,
+                    "bfcl_v4.c4.active_cases_peak": 4,
+                    "bfcl_v4.c4.infra_error_count": 0,
+                    "bfcl_v4.c4.ttft_sample_count": 764,
+                    "bfcl_v4.c6.active_cases_peak": 6,
+                    "bfcl_v4.c6.infra_error_count": 0,
+                    "bfcl_v4.c6.ttft_sample_count": 797,
+                    "bfcl_v4.c8.active_cases_peak": 8,
+                    "bfcl_v4.c8.infra_error_count": 0,
+                    "bfcl_v4.c8.ttft_sample_count": 784,
+                    "bfcl_v4.cache_hit_rate_first": 0.9901326131992988,
+                    "bfcl_v4.cache_usage_coverage": 1.0,
+                    "bfcl_v4.grading_wall_seconds": 1.0020725391805172,
+                    "bfcl_v4.input_usage_coverage": 1.0,
+                    "bfcl_v4.output_tpm_card_norm": 9528.231195096043,
+                    "bfcl_v4.reported_concurrency": 6,
+                    "bfcl_v4.sweep_points_planned": 3,
+                    "bfcl_v4.timed_out_case_count": 0,
+                    "bfcl_v4.c4.capped_reply_count": 0,
+                    "bfcl_v4.c4.case_success_count": 27,
+                    "bfcl_v4.c4.first_token_p50_ms": 8556.484813801944,
+                    "bfcl_v4.c4.first_token_p90_ms": 13048.789500445127,
+                    "bfcl_v4.c4.first_token_p99_ms": 15592.256274987014,
+                    "bfcl_v4.c4.http_attempt_count": 764,
+                    "bfcl_v4.c4.infra_failure_rate": 0.0,
+                    "bfcl_v4.c4.request_e2e_p90_ms": 25252.137615345426,
+                    "bfcl_v4.c4.request_output_tps": 14.662683386012212,
+                    "bfcl_v4.c6.capped_reply_count": 0,
+                    "bfcl_v4.c6.case_success_count": 28,
+                    "bfcl_v4.c6.first_token_p50_ms": 15413.316184654832,
+                    "bfcl_v4.c6.first_token_p90_ms": 20084.903199225664,
+                    "bfcl_v4.c6.first_token_p99_ms": 23602.305760905147,
+                    "bfcl_v4.c6.http_attempt_count": 797,
+                    "bfcl_v4.c6.infra_failure_rate": 0.0,
+                    "bfcl_v4.c6.request_e2e_p90_ms": 33296.21069319546,
+                    "bfcl_v4.c6.request_output_tps": 10.618807149622826,
+                    "bfcl_v4.c8.capped_reply_count": 0,
+                    "bfcl_v4.c8.case_success_count": 25,
+                    "bfcl_v4.c8.first_token_p50_ms": 22405.190062709153,
+                    "bfcl_v4.c8.first_token_p90_ms": 27270.970543846488,
+                    "bfcl_v4.c8.first_token_p99_ms": 38215.473382864126,
+                    "bfcl_v4.c8.http_attempt_count": 784,
+                    "bfcl_v4.c8.infra_failure_rate": 0.0,
+                    "bfcl_v4.c8.request_e2e_p90_ms": 41437.02173568309,
+                    "bfcl_v4.c8.request_output_tps": 8.598638991957625,
+                    "bfcl_v4.context_exceeded_rate": 0.0,
+                    "bfcl_v4.output_usage_coverage": 1.0,
+                    "bfcl_v4.passed_cases_per_hour": 34.668073842864835,
+                    "bfcl_v4.c4.cached_input_tokens": 4797824,
+                    "bfcl_v4.c4.context_refit_count": 0,
+                    "bfcl_v4.c4.first_token_mean_ms": 9034.429551760486,
+                    "bfcl_v4.c4.input_tpm_card_norm": 207969.40309746773,
+                    "bfcl_v4.c4.prompt_tokens_total": 5072481,
+                    "bfcl_v4.c4.request_error_count": 0,
+                    "bfcl_v4.c4.total_tpm_card_norm": 216984.13662464163,
+                    "bfcl_v4.c6.cached_input_tokens": 5147136,
+                    "bfcl_v4.c6.context_refit_count": 0,
+                    "bfcl_v4.c6.first_token_mean_ms": 15274.22809495662,
+                    "bfcl_v4.c6.input_tpm_card_norm": 221256.88874775628,
+                    "bfcl_v4.c6.prompt_tokens_total": 5361007,
+                    "bfcl_v4.c6.request_error_count": 0,
+                    "bfcl_v4.c6.total_tpm_card_norm": 230785.11994285233,
+                    "bfcl_v4.c8.cached_input_tokens": 5043584,
+                    "bfcl_v4.c8.context_refit_count": 0,
+                    "bfcl_v4.c8.first_token_mean_ms": 21771.79064203472,
+                    "bfcl_v4.c8.input_tpm_card_norm": 222179.47109141963,
+                    "bfcl_v4.c8.prompt_tokens_total": 5267800,
+                    "bfcl_v4.c8.request_error_count": 0,
+                    "bfcl_v4.c8.total_tpm_card_norm": 231816.4286771684,
+                    "bfcl_v4.request_throughput_rps": 0.2741116552853499,
+                    "bfcl_v4.successful_request_rps": 0.2741116552853499,
+                    "bfcl_v4.sweep_points_attempted": 3,
+                    "bfcl_v4.sweep_points_completed": 3,
+                    "bfcl_v4.c4.cache_hit_rate_first": 0.8076527162232587,
+                    "bfcl_v4.c4.cache_usage_coverage": 1.0,
+                    "bfcl_v4.c4.grading_wall_seconds": 0.9898557309061289,
+                    "bfcl_v4.c4.input_usage_coverage": 1.0,
+                    "bfcl_v4.c4.output_tpm_card_norm": 9014.733527173905,
+                    "bfcl_v4.c4.timed_out_case_count": 0,
+                    "bfcl_v4.c6.cache_hit_rate_first": 0.9901326131992988,
+                    "bfcl_v4.c6.cache_usage_coverage": 1.0,
+                    "bfcl_v4.c6.grading_wall_seconds": 1.0020725391805172,
+                    "bfcl_v4.c6.input_usage_coverage": 1.0,
+                    "bfcl_v4.c6.output_tpm_card_norm": 9528.231195096043,
+                    "bfcl_v4.c6.timed_out_case_count": 0,
+                    "bfcl_v4.c8.cache_hit_rate_first": 0.9901326131992988,
+                    "bfcl_v4.c8.cache_usage_coverage": 1.0,
+                    "bfcl_v4.c8.grading_wall_seconds": 0.9973647687584162,
+                    "bfcl_v4.c8.input_usage_coverage": 1.0,
+                    "bfcl_v4.c8.output_tpm_card_norm": 9636.957585748773,
+                    "bfcl_v4.c8.timed_out_case_count": 0,
+                    "bfcl_v4.completion_tokens_total": 230867,
+                    "bfcl_v4.generation_wall_seconds": 2907.5742845386267,
+                    "bfcl_v4.infra_failed_case_count": 0,
+                    "bfcl_v4.input_tokens_per_second": 1843.8074062313024,
+                    "bfcl_v4.c4.context_exceeded_rate": 0.0,
+                    "bfcl_v4.c4.output_usage_coverage": 1.0,
+                    "bfcl_v4.c4.passed_cases_per_hour": 33.20962986533589,
+                    "bfcl_v4.c6.context_exceeded_rate": 0.0,
+                    "bfcl_v4.c6.output_usage_coverage": 1.0,
+                    "bfcl_v4.c6.passed_cases_per_hour": 34.668073842864835,
+                    "bfcl_v4.c8.context_exceeded_rate": 0.0,
+                    "bfcl_v4.c8.output_usage_coverage": 1.0,
+                    "bfcl_v4.c8.passed_cases_per_hour": 31.632674611519942,
+                    "bfcl_v4.cache_usage_sample_count": 797,
+                    "bfcl_v4.first_token_sample_count": 797,
+                    "bfcl_v4.output_tokens_per_second": 79.40192662580036,
+                    "bfcl_v4.c4.request_throughput_rps": 0.2610304240444097,
+                    "bfcl_v4.c4.successful_request_rps": 0.2610304240444097,
+                    "bfcl_v4.c6.request_throughput_rps": 0.2741116552853499,
+                    "bfcl_v4.c6.successful_request_rps": 0.2741116552853499,
+                    "bfcl_v4.c8.request_throughput_rps": 0.2755557432825737,
+                    "bfcl_v4.c8.successful_request_rps": 0.2755557432825737,
+                    "bfcl_v4.cache_hit_rate_subsequent": 0.9587469106002385,
+                    "bfcl_v4.cached_input_tokens_first": 229888,
+                    "bfcl_v4.c4.completion_tokens_total": 219874,
+                    "bfcl_v4.c4.generation_wall_seconds": 2926.861888980493,
+                    "bfcl_v4.c4.infra_failed_case_count": 0,
+                    "bfcl_v4.c4.input_tokens_per_second": 1733.0783591455645,
+                    "bfcl_v4.c6.completion_tokens_total": 230867,
+                    "bfcl_v4.c6.generation_wall_seconds": 2907.5742845386267,
+                    "bfcl_v4.c6.infra_failed_case_count": 0,
+                    "bfcl_v4.c6.input_tokens_per_second": 1843.8074062313024,
+                    "bfcl_v4.c8.completion_tokens_total": 228489,
+                    "bfcl_v4.c8.generation_wall_seconds": 2845.1593520082533,
+                    "bfcl_v4.c8.infra_failed_case_count": 0,
+                    "bfcl_v4.c8.input_tokens_per_second": 1851.495592428497,
+                    "bfcl_v4.cache_usage_coverage_first": 1.0,
+                    "bfcl_v4.c4.cache_usage_sample_count": 764,
+                    "bfcl_v4.c4.first_token_sample_count": 764,
+                    "bfcl_v4.c4.output_tokens_per_second": 75.12277939311588,
+                    "bfcl_v4.c6.cache_usage_sample_count": 797,
+                    "bfcl_v4.c6.first_token_sample_count": 797,
+                    "bfcl_v4.c6.output_tokens_per_second": 79.40192662580036,
+                    "bfcl_v4.c8.cache_usage_sample_count": 784,
+                    "bfcl_v4.c8.first_token_sample_count": 784,
+                    "bfcl_v4.c8.output_tokens_per_second": 80.30797988123977,
+                    "bfcl_v4.context_exceeded_case_count": 0,
+                    "bfcl_v4.c4.cache_hit_rate_subsequent": 0.9524827169874938,
+                    "bfcl_v4.c4.cached_input_tokens_first": 187520,
+                    "bfcl_v4.c6.cache_hit_rate_subsequent": 0.9587469106002385,
+                    "bfcl_v4.c6.cached_input_tokens_first": 229888,
+                    "bfcl_v4.c8.cache_hit_rate_subsequent": 0.9559289708260411,
+                    "bfcl_v4.c8.cached_input_tokens_first": 229888,
+                    "bfcl_v4.c4.cache_usage_coverage_first": 1.0,
+                    "bfcl_v4.c6.cache_usage_coverage_first": 1.0,
+                    "bfcl_v4.c8.cache_usage_coverage_first": 1.0,
+                    "bfcl_v4.c4.context_exceeded_case_count": 0,
+                    "bfcl_v4.c6.context_exceeded_case_count": 0,
+                    "bfcl_v4.c8.context_exceeded_case_count": 0,
+                    "bfcl_v4.cache_usage_sample_count_first": 50,
+                    "bfcl_v4.cached_input_tokens_subsequent": 4917248,
+                    "bfcl_v4.cache_usage_coverage_subsequent": 1.0,
+                    "bfcl_v4.accuracy_multi_turn_long_context": 0.56,
+                    "bfcl_v4.c4.cache_usage_sample_count_first": 50,
+                    "bfcl_v4.c4.cached_input_tokens_subsequent": 4610304,
+                    "bfcl_v4.c6.cache_usage_sample_count_first": 50,
+                    "bfcl_v4.c6.cached_input_tokens_subsequent": 4917248,
+                    "bfcl_v4.c8.cache_usage_sample_count_first": 50,
+                    "bfcl_v4.c8.cached_input_tokens_subsequent": 4813696,
+                    "bfcl_v4.loop_rate_multi_turn_long_context": 0.0,
+                    "bfcl_v4.c4.cache_usage_coverage_subsequent": 1.0,
+                    "bfcl_v4.c6.cache_usage_coverage_subsequent": 1.0,
+                    "bfcl_v4.c8.cache_usage_coverage_subsequent": 1.0,
+                    "bfcl_v4.case_count_multi_turn_long_context": 50,
+                    "bfcl_v4.c4.accuracy_multi_turn_long_context": 0.54,
+                    "bfcl_v4.c6.accuracy_multi_turn_long_context": 0.56,
+                    "bfcl_v4.c8.accuracy_multi_turn_long_context": 0.5,
+                    "bfcl_v4.cache_usage_sample_count_subsequent": 747,
+                    "bfcl_v4.c4.loop_rate_multi_turn_long_context": 0.0,
+                    "bfcl_v4.c6.loop_rate_multi_turn_long_context": 0.0,
+                    "bfcl_v4.c8.loop_rate_multi_turn_long_context": 0.0,
+                    "bfcl_v4.c4.case_count_multi_turn_long_context": 50,
+                    "bfcl_v4.c6.case_count_multi_turn_long_context": 50,
+                    "bfcl_v4.c8.case_count_multi_turn_long_context": 50,
+                    "bfcl_v4.c4.cache_usage_sample_count_subsequent": 714,
+                    "bfcl_v4.c6.cache_usage_sample_count_subsequent": 747,
+                    "bfcl_v4.c8.cache_usage_sample_count_subsequent": 734
+                },
+                "score": 115392.55997,
+                "objective_value": 230785.11994285233,
+                "feasible": true,
+                "passed": true,
+                "module_reports": [
+                    {
+                        "error": "",
+                        "score": 115392.55997142616,
+                        "bounds": [
+                            {
+                                "ok": true,
+                                "max": null,
+                                "min": 0.1,
+                                "role": "redline",
+                                "actual": 0.56,
+                                "metric": "accuracy"
+                            },
+                            {
+                                "ok": true,
+                                "max": 20000.0,
+                                "min": null,
+                                "role": "redline",
+                                "actual": 17824.42559301853,
+                                "metric": "ttft_p50_ms"
+                            },
+                            {
+                                "ok": true,
+                                "max": 20000.0,
+                                "min": null,
+                                "role": "redline",
+                                "actual": 17824.42559301853,
+                                "metric": "ttft_p50_ms"
+                            },
+                            {
+                                "ok": true,
+                                "max": null,
+                                "min": 10.0,
+                                "role": "redline",
+                                "actual": 10.618807149622826,
+                                "metric": "request_output_tps"
+                            },
+                            {
+                                "ok": true,
+                                "max": null,
+                                "min": 0.99,
+                                "role": "redline",
+                                "actual": 1.0,
+                                "metric": "uptime"
+                            }
+                        ],
+                        "module": "bfcl_v4",
+                        "params": {
+                            "task_set": "bfcl-v4-multi-turn-long-context-v1",
+                            "max_tokens": 65536,
+                            "concurrency": 2,
+                            "max_seconds": 18000.0,
+                            "case_selection": "head",
+                            "probe_endpoint": false,
+                            "request_retries": 0,
+                            "concurrency_grid": [
+                                4,
+                                6,
+                                8
+                            ],
+                            "required_metrics": [
+                                "accuracy",
+                                "passed_cases_per_hour",
+                                "ttft_p90_ms",
+                                "ttft_p50_ms",
+                                "total_tpm",
+                                "request_output_tps",
+                                "uptime"
+                            ],
+                            "min_ttft_coverage": 0.9,
+                            "cases_per_category": 50,
+                            "min_usage_coverage": 0.9,
+                            "export_replay_trace": false,
+                            "allow_request_failures": true,
+                            "request_timeout_seconds": 1800.0,
+                            "min_cache_usage_coverage": 0.0,
+                            "stream_idle_timeout_seconds": 600.0
+                        },
+                        "passed": true,
+                        "status": "done",
+                        "module_name": "bfcl_v4"
+                    }
+                ],
+                "env_snapshot": {
+                    "chart": "vllm-0.9.13",
+                    "k8s_node": "bms-75847414-001",
+                    "card_type": "ASCEND-910B4-1",
+                    "image_tag": "quay.io/ascend/vllm-ascend:nightly-releases-v0.35.0rc",
+                    "gpu_indices": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "chart_version": "0.9.13",
+                    "card_type_source": "driver",
+                    "machine_gpu_type": "ASCEND-910B4-1"
+                },
+                "recipe": {
+                    "chart": {
+                        "name": "vllm",
+                        "version": ">=0.9.12"
+                    },
+                    "engine": "vllm",
+                    "inputs": [],
+                    "values": {
+                        "env": [
+                            {
+                                "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+                                "value": "360000"
+                            },
+                            {
+                                "name": "PYTORCH_NPU_ALLOC_CONF",
+                                "value": "expandable_segments:True"
+                            }
+                        ],
+                        "image": {
+                            "tag": "nightly-releases-v0.35.0rc",
+                            "repository": "quay.io/ascend/vllm-ascend"
+                        },
+                        "model": {
+                            "gpus": "4",
+                            "name": "muse-glimmer-1.5-30b",
+                            "mountPath": "/models",
+                            "hostPathType": "Directory",
+                            "contextLength": "1048576"
+                        },
+                        "extraArgs": [
+                            "--tensor-parallel-size=4",
+                            "--dtype=bfloat16",
+                            "--max-num-batched-tokens=8192",
+                            "--max-num-seqs=8",
+                            "--gpu-memory-utilization=0.85",
+                            "--language-model-only",
+                            "--reasoning-parser=muse",
+                            "--tool-call-parser=muse",
+                            "--enable-auto-tool-choice"
+                        ],
+                        "resources": {
+                            "limits": {
+                                "cpu": "32",
+                                "memory": "256Gi"
+                            },
+                            "requests": {
+                                "cpu": "32",
+                                "memory": "256Gi"
+                            }
+                        },
+                        "modelRoute": {
+                            "nginx": {
+                                "peers": [
+                                    {
+                                        "use": "backend",
+                                        "priority": 2,
+                                        "maxConcurrency": 100
+                                    },
+                                    {
+                                        "use": "backend-svc",
+                                        "priority": 1
+                                    }
+                                ]
+                            }
+                        },
+                        "hangWatcher": {
+                            "enabled": false
+                        },
+                        "startupProbe": {
+                            "httpGet": {
+                                "path": "/health",
+                                "port": "http"
+                            },
+                            "periodSeconds": 10,
+                            "failureThreshold": 360,
+                            "initialDelaySeconds": 60
+                        },
+                        "readinessProbe": {
+                            "httpGet": {
+                                "path": "/health",
+                                "port": "http"
+                            },
+                            "periodSeconds": 10,
+                            "failureThreshold": 3
+                        }
+                    },
+                    "image_digest": ""
+                },
+                "recipe_source": "",
+                "launch_command": "kubectl apply -f - <<'EOF'\napiVersion: serving.modelsphere.dev/v1alpha1\nkind: LLMService\nmetadata:\n  name: autotune-run-3621\n  namespace: llm-autotune-runs\n  labels:\n    autotune.modelsphere.dev/run: '3621'\n    autotune.modelsphere.dev/managed: 'true'\n  annotations:\n    autotune.modelsphere.dev/recipe-hash: sha256:b3bc206aa4522c33997089e2a94730de2f557a3ff969d68ca99abd718834cc72\nspec:\n  chart:\n    name: vllm\n    repo: https://modelsphere.github.io/helm-charts\n    version: '>=0.9.12'\n  layers:\n  - name: catalog\n    values:\n      env:\n      - name: VLLM_ENGINE_READY_TIMEOUT_S\n        value: '360000'\n      - name: PYTORCH_NPU_ALLOC_CONF\n        value: expandable_segments:True\n      image:\n        tag: nightly-releases-v0.35.0rc\n        repository: quay.io/ascend/vllm-ascend\n      model:\n        gpus: '4'\n        name: muse-glimmer-1.5-30b\n        mountPath: /models\n        hostPathType: Directory\n        contextLength: '1048576'\n      extraArgs:\n      - --tensor-parallel-size=4\n      - --dtype=bfloat16\n      - --max-num-batched-tokens=8192\n      - --max-num-seqs=8\n      - --gpu-memory-utilization=0.85\n      - --language-model-only\n      - --reasoning-parser=muse\n      - --tool-call-parser=muse\n      - --enable-auto-tool-choice\n      resources:\n        limits:\n          cpu: '32'\n          memory: 256Gi\n        requests:\n          cpu: '32'\n          memory: 256Gi\n      modelRoute:\n        nginx:\n          peers:\n          - use: backend\n            priority: 2\n            maxConcurrency: 100\n          - use: backend-svc\n            priority: 1\n      hangWatcher:\n        enabled: false\n      startupProbe:\n        httpGet:\n          path: /health\n          port: http\n        periodSeconds: 10\n        failureThreshold: 360\n        initialDelaySeconds: 60\n      readinessProbe:\n        httpGet:\n          path: /health\n          port: http\n        periodSeconds: 10\n        failureThreshold: 3\n  - name: site\n    values:\n      model:\n        localPath: /data/share/models/meta-models/Muse-Glimmer-1.5-30B\n        gpuResource: huawei.com/Ascend910B4-1\n      nodeSelector:\n        node.kubernetes.io/npu.chip.name: 910B4-1\n        kubernetes.io/hostname: bms-75847414-001\n      tolerations:\n      - key: huawei.com/Ascend910B4-1\n        operator: Exists\n        effect: NoSchedule\n      schedulerName: hami-scheduler\n      shm:\n        enabled: true\n        sizeLimit: 327680Mi\n      podLabels:\n        compute.rise.io/pool: hami-4pd-wrb9j\n      podAnnotations:\n        hami.io/resource-pool: hami-4pd-wrb9j\n        hami.io/compute-mode: whole\n        compute.rise.io/pool: hami-4pd-wrb9j\n        device.rise.io/compute-mode: whole\n  - name: autotune\n    values:\n      fullnameOverride: autotune-run-3621\n      replicaCount: 1\n      podLabels:\n        autotune.modelsphere.dev/run: '3621'\n        autotune.modelsphere.dev/managed: 'true'\n      service:\n        type: NodePort\n      terminationGracePeriodSeconds: 60\n      lifecycle:\n        preStop:\n          drainSeconds: 5\n          endpointSyncSeconds: 0\n      modelRoute:\n        enabled: false\n      cart:\n        enabled: false\n      scaler:\n        enabled: false\n      sloRequirement:\n        enabled: false\n      serviceMonitor:\n        enabled: false\n      podDisruptionBudget:\n        enabled: false\n      affinity:\n        nodeAffinity:\n          requiredDuringSchedulingIgnoredDuringExecution:\n            nodeSelectorTerms:\n            - matchExpressions:\n              - key: kubernetes.io/hostname\n                operator: In\n                values:\n                - bms-75847414-001\n  model:\n    name: muse-glimmer-1.5-30b\n    engine: vllm\nEOF",
+                "engine_version": "",
+                "llmbench_submission_id": "1768",
+                "measured_at": "2026-12-20T15:58:10.441488Z",
+                "track_id": 37,
+                "llmbench_url": "http://llm-bench-backend.llm-bench:8000/submissions/1768"
+            }
+        },
+        {
+            "id": 395,
+            "name": "baseline",
+            "served_model_name": "muse-glimmer-1.5-30b",
+            "model_path": "/data/share/models/meta-models/Muse-Glimmer-1.5-30B",
+            "engine": "vllm",
+            "image": "quay.io/ascend/vllm-ascend@sha256:95ea89089cf2f1063252634ae299cc9a61010ab183c83369560eb8fe4cd28448",
+            "engine_args": {
+                "tp": 4,
+                "dtype": "bfloat16",
+                "max_num_seqs": 8,
+                "enforce_eager": true,
+                "reasoning_parser": "muse",
+                "tool_call_parser": "muse",
+                "language_model_only": true,
+                "gpu_memory_utilization": 0.85,
+                "max_num_batched_tokens": 8192,
+                "enable_auto_tool_choice": true
+            },
+            "extra_env": {
+                "PYTORCH_NPU_ALLOC_CONF": "expandable_segments:True",
+                "VLLM_ENGINE_READY_TIMEOUT_S": "360000"
+            },
+            "extra_volumes": {},
+            "recipe": {
+                "chart": {
+                    "name": "vllm",
+                    "version": ">=0.9.12"
+                },
+                "engine": "vllm",
+                "inputs": [],
+                "values": {
+                    "env": [
+                        {
+                            "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+                            "value": "360000"
+                        },
+                        {
+                            "name": "PYTORCH_NPU_ALLOC_CONF",
+                            "value": "expandable_segments:True"
+                        }
+                    ],
+                    "cart": {
+                        "enabled": false
+                    },
+                    "image": {
+                        "tag": "95ea89089cf2f1063252634ae299cc9a61010ab183c83369560eb8fe4cd28448",
+                        "repository": "quay.io/ascend/vllm-ascend@sha256"
+                    },
+                    "model": {
+                        "gpus": "4",
+                        "name": "muse-glimmer-1.5-30b",
+                        "mountPath": "/models",
+                        "hostPathType": "Directory",
+                        "contextLength": "1048576"
+                    },
+                    "scaler": {
+                        "enabled": false
+                    },
+                    "extraArgs": [
+                        "--tensor-parallel-size=4",
+                        "--dtype=bfloat16",
+                        "--max-num-batched-tokens=8192",
+                        "--max-num-seqs=8",
+                        "--gpu-memory-utilization=0.85",
+                        "--enforce-eager",
+                        "--language-model-only",
+                        "--reasoning-parser=muse",
+                        "--tool-call-parser=muse",
+                        "--enable-auto-tool-choice"
+                    ],
+                    "resources": {
+                        "limits": {
+                            "cpu": "32",
+                            "memory": "256Gi"
+                        },
+                        "requests": {
+                            "cpu": "32",
+                            "memory": "256Gi"
+                        }
+                    },
+                    "modelRoute": {
+                        "nginx": {
+                            "peers": [
+                                {
+                                    "use": "backend",
+                                    "priority": 2,
+                                    "maxConcurrency": 100
+                                },
+                                {
+                                    "use": "backend-svc",
+                                    "priority": 1
+                                }
+                            ]
+                        }
+                    },
+                    "hangWatcher": {
+                        "enabled": false
+                    },
+                    "startupProbe": {
+                        "httpGet": {
+                            "path": "/health",
+                            "port": "http"
+                        },
+                        "periodSeconds": 10,
+                        "failureThreshold": 360,
+                        "initialDelaySeconds": 60
+                    },
+                    "readinessProbe": {
+                        "httpGet": {
+                            "path": "/health",
+                            "port": "http"
+                        },
+                        "periodSeconds": 10,
+                        "failureThreshold": 3
+                    }
+                },
+                "image_digest": ""
+            },
+            "recipe_source": "",
+            "files": {},
+            "config_hash": "sha256:92cc5ebc936023ddb1c5d0cf0f497b2b9e517442422e83aedcc9be17c7a299c7",
+            "config_id": 949,
+            "source": {},
+            "warnings": [],
+            "service_port": 28200,
+            "is_baseline": false,
+            "precision": "",
+            "gpu_type": "ASCEND-910B4-1",
+            "gpu_count": 4,
+            "machine_count": 1,
+            "share_machine": false,
+            "benchmark_slug": "bh-muse-glimmer-1-5-30b-ascend-910b4-1",
+            "objective": {
+                "target_metric": "bfcl_v4.total_tpm_card_norm"
+            },
+            "bfcl_sweep": {
+                "max": 8,
+                "min": 4,
+                "mode": "linear",
+                "points": 3,
+                "sampling_version": 1,
+                "benchmark_config_hash": "af691a98",
+                "resolved_concurrencies": [
+                    4,
+                    6,
+                    8
+                ]
+            },
+            "max_run_minutes": 900,
+            "status": "aborted",
+            "failure_class": "",
+            "error": "",
+            "campaign_id": null,
+            "job_id": 209,
+            "machine_name": "ascend-rise-ascend-910b4-1",
+            "queued_reason": "",
+            "queue_ahead": [],
+            "track_id": 37,
+            "supersedes_id": null,
+            "version": 1,
+            "created_by_name": "link",
+            "notes": "",
+            "created_at": "2026-12-20T13:14:56.220710Z",
+            "started_at": "2026-12-20T13:15:14.546474Z",
+            "finished_at": "2026-12-20T13:18:39.040105Z",
+            "cards": 4,
+            "track_slug": "muse-glimmer-1-5-30b-ascend-910b4-1",
+            "campaign_status": "",
+            "job_status": "cancelled",
+            "run_id": null,
+            "run_status": "",
+            "latest_measurement": null
+        },
         {
             "id": 394,
             "name": "test 2",
@@ -6721,7 +7921,7 @@
     ],
     "pair": {
         "baseline_run_id": 3617,
-        "optimized_run_id": 3618,
+        "optimized_run_id": 3621,
         "baseline_why": "the newest entry named as the baseline",
         "optimized_why": "the board's best entry besides the baseline (#1)"
     },
@@ -6744,7 +7944,7 @@
                     "cards": 6
                 }
             ],
-            "checked_at": "2026-12-20T10:03:29.378626Z"
+            "checked_at": "2026-12-20T13:26:26.498884Z"
         },
         {
             "machine_id": 18,
@@ -6758,7 +7958,7 @@
                     "cards": 6
                 }
             ],
-            "checked_at": "2026-12-20T09:13:34.586658Z"
+            "checked_at": "2026-12-20T13:26:26.504048Z"
         },
         {
             "machine_id": 22,
@@ -6772,7 +7972,7 @@
                     "cards": 8
                 }
             ],
-            "checked_at": "2026-12-20T10:03:29.383142Z"
+            "checked_at": "2026-12-20T13:26:26.508626Z"
         }
     ]
 }
